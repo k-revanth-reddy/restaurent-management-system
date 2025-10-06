@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Menu - Gourmet Haven</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .heading-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .menu-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .menu-card:hover {
+            transform: translateY(-15px) scale(1.03);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+        
+        .menu-image {
+            transition: transform 0.4s ease;
+        }
+        
+        .menu-card:hover .menu-image {
+            transform: scale(1.1);
+        }
+        
+        .category-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .category-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white fixed w-full z-50 shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-utensils text-2xl text-purple-600"></i>
+                    <span class="heading-font text-xl font-bold text-gray-800">Gourmet Haven</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="/customer/dashboard" class="text-gray-600 hover:text-purple-600 transition">
+                        <i class="fas fa-home mr-1"></i>Dashboard
+                    </a>
+                    <a href="/logout" class="text-red-600 hover:text-red-700 transition">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="pt-24 pb-12 px-6 bg-gradient-to-r from-purple-600 to-blue-600">
+        <div class="container mx-auto text-center">
+            <h1 class="heading-font text-5xl font-bold text-white mb-4">Our Exquisite Menu</h1>
+            <p class="text-xl text-purple-100">Discover culinary masterpieces crafted with passion</p>
+        </div>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="bg-white shadow-md sticky top-20 z-40">
+        <div class="container mx-auto px-6 py-6">
+            <div class="flex flex-wrap gap-3 justify-center">
+                <button onclick="filterCategory('all')" 
+                    class="category-btn active bg-purple-600 text-white px-6 py-3 rounded-full font-semibold hover:bg-purple-700">
+                    <i class="fas fa-utensils mr-2"></i>All Items
+                </button>
+                <button onclick="filterCategory('appetizer')" 
+                    class="category-btn bg-gray-200 text-gray-700 px-6 py-3 rounded-full font-semibold hover:bg-purple-600 hover:text-white">
+                    <i class="fas fa-cheese mr-2"></i>Appetizers
+                </button>
+                <button onclick="filterCategory('main-course')" 
+                    class="category-btn bg-gray-200 text-gray-700 px-6 py-3 rounded-full font-semibold hover:bg-purple-600 hover:text-white">
+                    <i class="fas fa-drumstick-bite mr-2"></i>Main Course
+                </button>
+                <button onclick="filterCategory('dessert')" 
+                    class="category-btn bg-gray-200 text-gray-700 px-6 py-3 rounded-full font-semibold hover:bg-purple-600 hover:text-white">
+                    <i class="fas fa-ice-cream mr-2"></i>Desserts
+                </button>
+                <button onclick="filterCategory('beverage')" 
+                    class="category-btn bg-gray-200 text-gray-700 px-6 py-3 rounded-full font-semibold hover:bg-purple-600 hover:text-white">
+                    <i class="fas fa-cocktail mr-2"></i>Beverages
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Items -->
+    <div class="py-12 px-6">
+        <div class="container mx-auto">
+            <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </div>
+    </div>
+
+    <script id="menu-data" type="application/json">{{ items | tojson }}</script>
+    <script id="customer-data" type="application/json">{"customer_id": "{{ session.customer_id }}"}</script>
+    <script>
+        // Read JSON data injected by Jinja from non-JS script blocks to keep this script valid for editors
+        const menuItems = JSON.parse(document.getElementById('menu-data').textContent || '[]');
+        const currentCustomer = JSON.parse(document.getElementById('customer-data').textContent || '{}');
+
+        // State
+        let activeCategory = 'all';
+        let cart = JSON.parse(localStorage.getItem('cart') || '{}');
+
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        function updateCartCount() {
+            const count = Object.values(cart).reduce((s, it) => s + it.qty, 0);
+            const el = document.getElementById('cartCount');
+            if (el) el.textContent = count;
+        }
+
+        function formatPrice(p) {
+            return '$' + Number(p).toFixed(2);
+        }
+
+        // Rendering
+        function renderMenu() {
+            const grid = document.getElementById('menuGrid');
+            const filtered = menuItems.filter(i => i.available && (activeCategory === 'all' || i.category === activeCategory));
+
+            if (!filtered.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center text-gray-500 py-12">
+                        <i class="fas fa-utensils fa-3x mb-4 text-purple-300"></i>
+                        <p class="text-lg">No menu items found for this category.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const image = item.image ? `/static/uploads/${item.image}` : '/static/uploads/default.jpg';
+                const likes = item.likes || [];
+                const liked = currentCustomer && currentCustomer.customer_id && likes.includes(currentCustomer.customer_id);
+                const iconClass = liked ? 'fa-solid text-red-500' : 'fa-regular';
+                const likeCount = likes.length;
+                return `
+                    <div class="menu-card bg-white rounded-2xl overflow-hidden shadow-lg fade-in">
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="${image}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover menu-image">
+                        </div>
+                        <div class="p-6">
+                            <h3 class="heading-font text-2xl font-bold text-gray-800 mb-2">${escapeHtml(item.name)}</h3>
+                            <p class="text-gray-600 mb-4">${escapeHtml(item.description || '')}</p>
+                            <div class="flex items-center justify-between">
+                                <div class="text-purple-600 font-bold text-lg">${formatPrice(item.price)}</div>
+                                <div class="flex items-center gap-3">
+                                    <button onclick="addToCart('${item._id}')" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:shadow">Add</button>
+                                    <button id="like-btn-${item._id}" onclick="toggleLike('${item._id}')" class="flex items-center gap-2 text-gray-500 hover:text-red-500">
+                                        <i id="like-icon-${item._id}" class="fa-heart ${iconClass}"></i>
+                                        <span id="like-count-${item._id}">${likeCount}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function toggleLike(id) {
+            try {
+                const resp = await fetch(`/customer/menu/like/${id}`, { method: 'POST' });
+                const data = await resp.json();
+                if (data.success) {
+                    const countEl = document.getElementById('like-count-' + id);
+                    const iconEl = document.getElementById('like-icon-' + id);
+                    if (countEl) countEl.textContent = data.likes;
+                    if (iconEl) {
+                        if (data.action === 'liked') {
+                            iconEl.classList.remove('fa-regular');
+                            iconEl.classList.add('fa-solid', 'text-red-500');
+                        } else {
+                            iconEl.classList.remove('fa-solid', 'text-red-500');
+                            iconEl.classList.add('fa-regular');
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error('Like error', err);
+            }
+        }
+
+        function escapeHtml(unsafe) {
+            if (!unsafe && unsafe !== 0) return '';
+            return String(unsafe)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Category filtering
+        function filterCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+            // mark active button
+            event?.target?.classList?.add('active');
+            // adjust styles for active
+            document.querySelectorAll('.category-btn').forEach(b => {
+                if (b.classList.contains('active')) {
+                    b.classList.remove('bg-gray-200', 'text-gray-700');
+                    b.classList.add('bg-purple-600', 'text-white');
+                } else {
+                    b.classList.remove('bg-purple-600', 'text-white');
+                    b.classList.add('bg-gray-200', 'text-gray-700');
+                }
+            });
+            renderMenu();
+        }
+
+        // Cart operations
+        function addToCart(id) {
+            const item = menuItems.find(i => i._id === id);
+            if (!item) return;
+            if (!cart[id]) {
+                cart[id] = { id: id, name: item.name, price: item.price, qty: 0 };
+            }
+            cart[id].qty += 1;
+            saveCart();
+            showToast('Added to cart');
+        }
+
+        function removeFromCart(id) {
+            if (!cart[id]) return;
+            delete cart[id];
+            saveCart();
+            renderCartModal();
+        }
+
+        function changeQty(id, delta) {
+            if (!cart[id]) return;
+            cart[id].qty = Math.max(1, cart[id].qty + delta);
+            saveCart();
+            renderCartModal();
+        }
+
+        function clearCart() {
+            cart = {};
+            saveCart();
+            renderCartModal();
+        }
+
+        // Cart modal
+        function renderCartModal() {
+            const modal = document.getElementById('cartModal');
+            const list = document.getElementById('cartList');
+            const subtotalEl = document.getElementById('cartSubtotal');
+            const items = Object.values(cart);
+            if (!items.length) {
+                list.innerHTML = '<div class="text-center p-6 text-gray-500">Cart is empty</div>';
+                subtotalEl.textContent = '$0.00';
+                return;
+            }
+            let subtotal = 0;
+            list.innerHTML = items.map(it => {
+                subtotal += it.price * it.qty;
+                return `
+                    <div class="flex items-center justify-between py-3 border-b border-gray-100">
+                        <div>
+                            <div class="font-semibold">${escapeHtml(it.name)}</div>
+                            <div class="text-sm text-gray-500">${formatPrice(it.price)} x ${it.qty}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty('${it.id}', -1)" class="px-2 py-1 bg-gray-200 rounded">-</button>
+                            <button onclick="changeQty('${it.id}', 1)" class="px-2 py-1 bg-gray-200 rounded">+</button>
+                            <button onclick="removeFromCart('${it.id}')" class="text-red-500 ml-2">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            subtotalEl.textContent = formatPrice(subtotal);
+        }
+
+        function openCart() {
+            document.getElementById('cartModal').classList.remove('hidden');
+            renderCartModal();
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0');
+            setTimeout(() => t.classList.add('opacity-0'), 1500);
+        }
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            renderMenu();
+            // mark default active button
+            document.querySelectorAll('.category-btn').forEach(b => {
+                if (b.textContent.trim().startsWith('All')) {
+                    b.classList.add('active');
+                    b.classList.remove('bg-gray-200', 'text-gray-700');
+                    b.classList.add('bg-purple-600', 'text-white');
+                }
+            });
+        });
+    </script>
+
+    <!-- Cart Floating Button -->
+    <div class="fixed right-6 bottom-6 z-50">
+        <button onclick="openCart()" class="bg-purple-600 text-white p-4 rounded-full shadow-lg inline-flex items-center gap-2">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="cartCount">0</span>
+        </button>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-6">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-lg">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="heading-font text-2xl font-bold">Your Cart</h3>
+                <button onclick="closeCart()" class="text-gray-500">Close</button>
+            </div>
+            <div id="cartList" class="mb-4 max-h-80 overflow-auto"></div>
+            <div class="flex items-center justify-between font-bold text-lg mb-4">
+                <div>Subtotal</div>
+                <div id="cartSubtotal">$0.00</div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="clearCart()" class="flex-1 bg-gray-200 py-3 rounded-lg">Clear</button>
+                <button onclick="alert('Checkout placeholder — integrate with your ordering flow')" class="flex-1 bg-purple-600 text-white py-3 rounded-lg">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed right-8 bottom-28 bg-gray-900 text-white px-4 py-2 rounded opacity-0 transition-opacity"></div>
+</body>
+</html>

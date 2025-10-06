@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner - Feedbacks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .heading-font { font-family: 'Playfair Display', serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white fixed w-full z-50 shadow-lg">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3"><i class="fas fa-utensils text-2xl text-purple-600"></i><span class="heading-font font-bold">Gourmet Haven</span></div>
+            <div class="flex items-center gap-6"><a href="/owner/dashboard" class="text-gray-600">Dashboard</a><a href="/logout" class="text-red-600">Logout</a></div>
+        </div>
+    </nav>
+
+    <div class="pt-24 px-6">
+        <div class="container mx-auto">
+            <h1 class="heading-font text-3xl font-bold mb-6">Feedbacks</h1>
+            <div id="feedbackList" class="space-y-4">
+                {% for f in feedbacks %}
+                <div class="bg-white rounded-2xl p-6 shadow">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="font-bold">{{ f.customer_name }} — Rating: {{ f.rating }}</div>
+                            <div class="text-gray-600 mt-2">{{ f.comment }}</div>
+                            {% if f.response %}<div class="mt-3 text-green-700 font-semibold">Response: {{ f.response }}</div>{% endif %}
+                        </div>
+                        <div class="w-72">
+                            <textarea id="resp-{{ f._id }}" rows="3" class="w-full p-2 border rounded">{{ f.response or '' }}</textarea>
+                            <div class="flex gap-2 mt-2">
+                                <button onclick="respond('{{ f._id }}')" class="bg-purple-600 text-white px-4 py-2 rounded">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function respond(id) {
+            const text = document.getElementById('resp-' + id).value;
+            const resp = await fetch(`/owner/feedbacks/respond/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ response: text }) });
+            const data = await resp.json();
+            if (data.success) location.reload();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Login - Gourmet Haven</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .heading-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        .input-focus {
+            transition: all 0.3s ease;
+        }
+        
+        .input-focus:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-submit {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .slide-in {
+            animation: slideIn 0.6s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+    <div class="glass rounded-3xl p-10 w-full max-w-md slide-in">
+        <!-- Logo -->
+        <div class="text-center mb-8">
+            <div class="bg-purple-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-user text-3xl text-white"></i>
+            </div>
+            <h1 class="heading-font text-4xl font-bold text-gray-800 mb-2">Welcome Back</h1>
+            <p class="text-gray-600">Login to your account</p>
+        </div>
+
+        <!-- Alert -->
+        <div id="alert" class="hidden mb-6 p-4 rounded-lg"></div>
+
+        <!-- Login Form -->
+        <form id="loginForm" class="space-y-6">
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">
+                    <i class="fas fa-envelope mr-2 text-purple-600"></i>Email Address
+                </label>
+                <input type="email" id="email" required
+                    class="input-focus w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-purple-600 focus:outline-none"
+                    placeholder="Enter your email">
+            </div>
+
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">
+                    <i class="fas fa-lock mr-2 text-purple-600"></i>Password
+                </label>
+                <input type="password" id="password" required
+                    class="input-focus w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-purple-600 focus:outline-none"
+                    placeholder="Enter your password">
+            </div>
+
+            <button type="submit" 
+                class="btn-submit w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 rounded-lg font-bold text-lg">
+                <i class="fas fa-sign-in-alt mr-2"></i>Login
+            </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="flex items-center my-6">
+            <div class="flex-1 border-t border-gray-300"></div>
+            <span class="px-4 text-gray-500 text-sm">OR</span>
+            <div class="flex-1 border-t border-gray-300"></div>
+        </div>
+
+        <!-- Register Link -->
+        <div class="text-center">
+            <p class="text-gray-600">
+                Don't have an account? 
+                <a href="/customer/register" class="text-purple-600 font-semibold hover:text-purple-700 transition">
+                    Register here
+                </a>
+            </p>
+        </div>
+
+        <!-- Back to Home -->
+        <div class="text-center mt-6">
+            <a href="/" class="text-gray-500 hover:text-gray-700 transition inline-flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Home
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const alert = document.getElementById('alert');
+            
+            try {
+                const response = await fetch('/customer/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert.className = 'mb-6 p-4 rounded-lg bg-green-100 text-green-700 border border-green-300';
+                    alert.innerHTML = '<i class="fas fa-check-circle mr-2"></i>' + data.message;
+                    alert.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        window.location.href = '/customer/dashboard';
+                    }, 1000);
+                } else {
+                    alert.className = 'mb-6 p-4 rounded-lg bg-red-100 text-red-700 border border-red-300';
+                    alert.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i>' + data.message;
+                    alert.classList.remove('hidden');
+                }
+            } catch (error) {
+                alert.className = 'mb-6 p-4 rounded-lg bg-red-100 text-red-700 border border-red-300';
+                alert.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i>An error occurred. Please try again.';
+                alert.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

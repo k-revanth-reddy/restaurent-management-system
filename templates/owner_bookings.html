@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner - Bookings</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .heading-font { font-family: 'Playfair Display', serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white fixed w-full z-50 shadow-lg">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3"><i class="fas fa-utensils text-2xl text-purple-600"></i><span class="heading-font font-bold">Gourmet Haven</span></div>
+            <div class="flex items-center gap-6"><a href="/owner/dashboard" class="text-gray-600">Dashboard</a><a href="/logout" class="text-red-600">Logout</a></div>
+        </div>
+    </nav>
+
+    <div class="pt-24 px-6">
+        <div class="container mx-auto">
+            <h1 class="heading-font text-3xl font-bold mb-6">Bookings</h1>
+            <div id="bookingsList" class="space-y-4">
+                {% for b in bookings %}
+                <div class="bg-white rounded-2xl p-6 shadow flex items-start justify-between">
+                    <div>
+                        <div class="font-bold text-lg">{{ b.customer_name }} — {{ b.date }} {{ b.time }}</div>
+                        <div class="text-gray-600">Guests: {{ b.guests }}</div>
+                        {% if b.special_request %}<div class="mt-2 text-gray-600">{{ b.special_request }}</div>{% endif %}
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        <div class="font-semibold">Status: {{ b.status }}</div>
+                        <div class="flex gap-2">
+                            <button onclick="updateStatus('{{ b._id }}','confirmed')" class="px-3 py-1 bg-green-100 rounded">Confirm</button>
+                            <button onclick="updateStatus('{{ b._id }}','cancelled')" class="px-3 py-1 bg-red-100 rounded">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function updateStatus(id, status) {
+            const resp = await fetch(`/owner/bookings/update/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ status }) });
+            const data = await resp.json();
+            if (data.success) location.reload();
+        }
+    </script>
+</body>
+</html>

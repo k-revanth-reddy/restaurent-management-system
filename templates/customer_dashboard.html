@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Gourmet Haven</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .heading-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.98);
+        }
+        
+        .slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .status-pending { background: #fef3c7; color: #92400e; }
+        .status-confirmed { background: #d1fae5; color: #065f46; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="navbar fixed w-full z-50 shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-utensils text-2xl text-purple-600"></i>
+                    <span class="heading-font text-xl font-bold text-gray-800">Gourmet Haven</span>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <span class="text-gray-600">
+                        <i class="fas fa-user-circle mr-2"></i>
+                        <span id="customerName"></span>
+                    </span>
+                    <a href="/logout" class="text-red-600 hover:text-red-700 transition">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="pt-24 pb-12 px-6">
+        <div class="container mx-auto">
+            <!-- Welcome Section -->
+            <div class="bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl p-8 mb-8 text-white slide-up">
+                <h1 class="heading-font text-4xl font-bold mb-2">Welcome Back!</h1>
+                <p class="text-purple-100">Explore our menu, book tables, and share your experience</p>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <!-- View Menu -->
+                <a href="/customer/menu" class="card-hover bg-white rounded-2xl p-8 text-center shadow-lg">
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-book-open text-3xl text-white"></i>
+                    </div>
+                    <h3 class="heading-font text-2xl font-bold text-gray-800 mb-2">View Menu</h3>
+                    <p class="text-gray-600">Browse our delicious offerings</p>
+                </a>
+
+                <!-- Book Table -->
+                <a href="/customer/book-table" class="card-hover bg-white rounded-2xl p-8 text-center shadow-lg">
+                    <div class="bg-gradient-to-br from-pink-500 to-pink-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-calendar-alt text-3xl text-white"></i>
+                    </div>
+                    <h3 class="heading-font text-2xl font-bold text-gray-800 mb-2">Book Table</h3>
+                    <p class="text-gray-600">Reserve your spot today</p>
+                </a>
+
+                <!-- Give Feedback -->
+                <button onclick="openFeedbackModal()" class="card-hover bg-white rounded-2xl p-8 text-center shadow-lg">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-comment-alt text-3xl text-white"></i>
+                    </div>
+                    <h3 class="heading-font text-2xl font-bold text-gray-800 mb-2">Give Feedback</h3>
+                    <p class="text-gray-600">Share your experience</p>
+                </button>
+            </div>
+
+            <!-- Recent Bookings -->
+            <div class="bg-white rounded-2xl p-8 shadow-lg">
+                <h2 class="heading-font text-3xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-history text-purple-600 mr-3"></i>Recent Bookings
+                </h2>
+                <div id="bookingsList" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-6">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full">
+            <h3 class="heading-font text-2xl font-bold text-gray-800 mb-6">Share Your Feedback</h3>
+            
+            <div id="feedbackAlert" class="hidden mb-4 p-4 rounded-lg"></div>
+            
+            <form id="feedbackForm" class="space-y-6">
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-3">Rating</label>
+                    <div class="flex space-x-2" id="starRating">
+                        <i class="fas fa-star text-4xl text-gray-300 cursor-pointer hover:text-yellow-400 transition" data-rating="1"></i>
+                        <i class="fas fa-star text-4xl text-gray-300 cursor-pointer hover:text-yellow-400 transition" data-rating="2"></i>
+                        <i class="fas fa-star text-4xl text-gray-300 cursor-pointer hover:text-yellow-400 transition" data-rating="3"></i>
+                        <i class="fas fa-star text-4xl text-gray-300 cursor-pointer hover:text-yellow-400 transition" data-rating="4"></i>
+                        <i class="fas fa-star text-4xl text-gray-300 cursor-pointer hover:text-yellow-400 transition" data-rating="5"></i>
+                    </div>
+                    <input type="hidden" id="rating" required>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Comment</label>
+                    <textarea id="comment" rows="4" required
+                        class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-purple-600 focus:outline-none"
+                        placeholder="Tell us about your experience..."></textarea>
+                </div>
+
+                <div class="flex space-x-4">
+                    <button type="submit" 
+                        class="flex-1 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-lg font-bold hover:shadow-lg transition">
+                        Submit
+                    </button>
+                    <button type="button" onclick="closeFeedbackModal()"
+                        class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-300 transition">
+                        Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let selectedRating = 0;
+
+        // Load bookings
+        async function loadBookings() {
+            try {
+                const response = await fetch('/customer/bookings');
+                const data = await response.json();
+                
+                const bookingsList = document.getElementById('bookingsList');
+                
+                if (data.bookings && data.bookings.length > 0) {
+                    bookingsList.innerHTML = data.bookings.map(booking => `
+                        <div class="border-2 border-gray-200 rounded-xl p-6 hover:border-purple-300 transition">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h4 class="font-bold text-lg text-gray-800 mb-2">
+                                        <i class="fas fa-calendar mr-2 text-purple-600"></i>${booking.date}
+                                    </h4>
+                                    <p class="text-gray-600"><i class="fas fa-clock mr-2"></i>Time: ${booking.time}</p>
+                                    <p class="text-gray-600"><i class="fas fa-users mr-2"></i>Guests: ${booking.guests}</p>
+                                    ${booking.special_request ? `<p class="text-gray-600 mt-2"><i class="fas fa-note-sticky mr-2"></i>${booking.special_request}</p>` : ''}
+                                </div>
+                                <span class="status-${booking.status} px-4 py-2 rounded-full text-sm font-bold">
+                                    ${booking.status.toUpperCase()}
+                                </span>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    bookingsList.innerHTML = `
+                        <div class="text-center py-12 text-gray-500">
+                            <i class="fas fa-calendar-times text-6xl mb-4"></i>
+                            <p class="text-lg">No bookings yet. Book your first table!</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading bookings:', error);
+            }
+        }
+
+        // Star rating
+        document.querySelectorAll('#starRating i').forEach(star => {
+            star.addEventListener('click', function() {
+                selectedRating = parseInt(this.dataset.rating);
+                document.getElementById('rating').value = selectedRating;
+                
+                document.querySelectorAll('#starRating i').forEach((s, index) => {
+                    if (index < selectedRating) {
+                        s.classList.remove('text-gray-300');
+                        s.classList.add('text-yellow-400');
+                    } else {
+                        s.classList.remove('text-yellow-400');
+                        s.classList.add('text-gray-300');
+                    }
+                });
+            });
+        });
+
+        // Feedback form
+        document.getElementById('feedbackForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const rating = document.getElementById('rating').value;
+            const comment = document.getElementById('comment').value;
+            const alert = document.getElementById('feedbackAlert');
+            
+            if (!rating) {
+                alert.className = 'mb-4 p-4 rounded-lg bg-red-100 text-red-700';
+                alert.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i>Please select a rating';
+                alert.classList.remove('hidden');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/customer/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ rating, comment })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert.className = 'mb-4 p-4 rounded-lg bg-green-100 text-green-700';
+                    alert.innerHTML = '<i class="fas fa-check-circle mr-2"></i>' + data.message;
+                    alert.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        closeFeedbackModal();
+                        document.getElementById('feedbackForm').reset();
+                        selectedRating = 0;
+                        document.querySelectorAll('#starRating i').forEach(s => {
+                            s.classList.remove('text-yellow-400');
+                            s.classList.add('text-gray-300');
+                        });
+                    }, 1500);
+                }
+            } catch (error) {
+                alert.className = 'mb-4 p-4 rounded-lg bg-red-100 text-red-700';
+                alert.innerHTML = '<i class="fas fa-exclamation-circle mr-2"></i>An error occurred';
+                alert.classList.remove('hidden');
+            }
+        });
+
+        function openFeedbackModal() {
+            document.getElementById('feedbackModal').classList.remove('hidden');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+            document.getElementById('feedbackAlert').classList.add('hidden');
+        }
+
+        // Load on page load
+        loadBookings();
+    </script>
+</body>
+</html>

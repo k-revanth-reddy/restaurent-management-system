@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gourmet Haven - Fine Dining Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .heading-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .btn-glow {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.6);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-glow:hover {
+            box-shadow: 0 0 30px rgba(102, 126, 234, 0.9);
+            transform: scale(1.05);
+        }
+        
+        .feature-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .feature-card:hover .feature-icon {
+            transform: rotate(360deg) scale(1.2);
+        }
+        
+        .navbar {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.95);
+            transition: all 0.3s ease;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="navbar fixed w-full z-50 shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-utensils text-3xl text-purple-600"></i>
+                    <span class="heading-font text-2xl font-bold text-gray-800">Gourmet Haven</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="text-gray-700 hover:text-purple-600 transition">Features</a>
+                    <a href="#about" class="text-gray-700 hover:text-purple-600 transition">About</a>
+                    <a href="#contact" class="text-gray-700 hover:text-purple-600 transition">Contact</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-gradient pt-32 pb-20 px-6">
+        <div class="container mx-auto text-center fade-in">
+            <div class="mb-6">
+                <i class="fas fa-concierge-bell text-7xl text-white pulse"></i>
+            </div>
+            <h1 class="heading-font text-5xl md:text-7xl font-bold text-white mb-6">
+                Welcome to Gourmet Haven
+            </h1>
+            <p class="text-xl md:text-2xl text-purple-100 mb-12 max-w-3xl mx-auto">
+                Experience culinary excellence with our exquisite dining experience. Book your table today!
+            </p>
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-6">
+                <a href="/customer/login" class="btn-glow bg-white text-purple-600 px-10 py-4 rounded-full text-lg font-semibold hover:bg-gray-100 transition inline-flex items-center space-x-2">
+                    <i class="fas fa-user"></i>
+                    <span>Customer Login</span>
+                </a>
+                <a href="/owner/login" class="bg-purple-800 text-white px-10 py-4 rounded-full text-lg font-semibold hover:bg-purple-900 transition inline-flex items-center space-x-2">
+                    <i class="fas fa-crown"></i>
+                    <span>Owner Portal</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 px-6 bg-white">
+        <div class="container mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="heading-font text-4xl md:text-5xl font-bold text-gray-800 mb-4">
+                    Why Choose Us
+                </h2>
+                <div class="w-24 h-1 bg-purple-600 mx-auto"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <!-- Feature 1 -->
+                <div class="feature-card card-hover bg-gradient-to-br from-purple-50 to-blue-50 p-8 rounded-2xl text-center">
+                    <div class="feature-icon bg-purple-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-book-open text-3xl text-white"></i>
+                    </div>
+                    <h3 class="heading-font text-2xl font-bold text-gray-800 mb-4">Diverse Menu</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Explore our extensive collection of gourmet dishes crafted by world-class chefs
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card card-hover bg-gradient-to-br from-pink-50 to-purple-50 p-8 rounded-2xl text-center">
+                    <div class="feature-icon bg-pink-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-calendar-check text-3xl text-white"></i>
+                    </div>
+                    <h3 class="heading-font text-2xl font-bold text-gray-800 mb-4">Easy Booking</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Reserve your table in seconds with our seamless booking system
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card card-hover bg-gradient-to-br from-blue-50 to-purple-50 p-8 rounded-2xl text-center">
+                    <div class="feature-icon bg-blue-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-star text-3xl text-white"></i>
+                    </div>
+                    <h3 class="heading-font text-2xl font-bold text-gray-800 mb-4">Premium Service</h3>
+                    <p class="text-gray-600 leading-relaxed">
+                        Experience five-star hospitality with our dedicated service team
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-20 px-6 bg-gradient-to-r from-purple-600 to-blue-600">
+        <div class="container mx-auto text-center">
+            <h2 class="heading-font text-4xl md:text-5xl font-bold text-white mb-6">
+                Ready to Experience Excellence?
+            </h2>
+            <p class="text-xl text-purple-100 mb-10 max-w-2xl mx-auto">
+                Join thousands of satisfied customers who have discovered the art of fine dining
+            </p>
+            <a href="/customer/register" class="btn-glow bg-white text-purple-600 px-12 py-5 rounded-full text-xl font-semibold hover:bg-gray-100 transition inline-flex items-center space-x-3">
+                <i class="fas fa-user-plus"></i>
+                <span>Register Now</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12 px-6">
+        <div class="container mx-auto text-center">
+            <div class="flex items-center justify-center space-x-3 mb-6">
+                <i class="fas fa-utensils text-3xl text-purple-400"></i>
+                <span class="heading-font text-2xl font-bold">Gourmet Haven</span>
+            </div>
+            <div class="flex items-center justify-center space-x-6 mb-6">
+                <a href="#" class="hover:text-purple-400 transition"><i class="fab fa-facebook text-2xl"></i></a>
+                <a href="#" class="hover:text-purple-400 transition"><i class="fab fa-instagram text-2xl"></i></a>
+                <a href="#" class="hover:text-purple-400 transition"><i class="fab fa-twitter text-2xl"></i></a>
+            </div>
+            <p class="text-gray-400">&copy; 2024 Gourmet Haven. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner Login - Gourmet Haven</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .heading-font { font-family: 'Playfair Display', serif; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+    <div class="bg-white rounded-3xl p-10 w-full max-w-md shadow-lg">
+        <div class="text-center mb-8">
+            <h1 class="heading-font text-4xl font-bold text-gray-800 mb-2">Owner Portal</h1>
+            <p class="text-gray-600">Sign in to manage your restaurant</p>
+        </div>
+
+        <div id="alert" class="hidden mb-6 p-4 rounded-lg"></div>
+
+        <form id="ownerLogin" class="space-y-6">
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">Username</label>
+                <input id="username" required class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-purple-600 focus:outline-none">
+            </div>
+            <div>
+                <label class="block text-gray-700 font-semibold mb-2">Password</label>
+                <input id="password" type="password" required class="w-full px-4 py-3 rounded-lg border-2 border-gray-200 focus:border-purple-600 focus:outline-none">
+            </div>
+
+            <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 rounded-lg font-bold">Login</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('ownerLogin').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const alertEl = document.getElementById('alert');
+            try {
+                const resp = await fetch('/owner/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password })});
+                const data = await resp.json();
+                if (data.success) {
+                    window.location.href = '/owner/dashboard';
+                } else {
+                    alertEl.className = 'mb-6 p-4 rounded-lg bg-red-100 text-red-700';
+                    alertEl.innerHTML = data.message || 'Invalid credentials';
+                    alertEl.classList.remove('hidden');
+                }
+            } catch (err) {
+                alertEl.className = 'mb-6 p-4 rounded-lg bg-red-100 text-red-700';
+                alertEl.innerHTML = 'An error occurred';
+                alertEl.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

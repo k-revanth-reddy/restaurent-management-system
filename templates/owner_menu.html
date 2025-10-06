@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Owner - Menu Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap');
+        body { font-family: 'Poppins', sans-serif; }
+        .heading-font { font-family: 'Playfair Display', serif; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <nav class="bg-white fixed w-full z-50 shadow-lg">
+        <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3"><i class="fas fa-utensils text-2xl text-purple-600"></i><span class="heading-font font-bold">Gourmet Haven</span></div>
+            <div class="flex items-center gap-6"><a href="/owner/dashboard" class="text-gray-600">Dashboard</a><a href="/logout" class="text-red-600">Logout</a></div>
+        </div>
+    </nav>
+
+    <div class="pt-24 px-6">
+        <div class="container mx-auto">
+            <h1 class="heading-font text-3xl font-bold mb-6">Manage Menu</h1>
+
+            <div class="bg-white rounded-2xl p-6 shadow mb-8">
+                <h2 class="font-bold mb-4">Add New Item</h2>
+                <form id="addItemForm" enctype="multipart/form-data">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input name="name" placeholder="Name" required class="px-4 py-3 rounded border-2 border-gray-200" />
+                        <input name="price" placeholder="Price" required class="px-4 py-3 rounded border-2 border-gray-200" />
+                        <select name="category" required class="px-4 py-3 rounded border-2 border-gray-200">
+                            <option value="main-course">Main Course</option>
+                            <option value="appetizer">Appetizer</option>
+                            <option value="dessert">Dessert</option>
+                            <option value="beverage">Beverage</option>
+                        </select>
+                        <input name="image" type="file" accept="image/*" class="px-4 py-3" />
+                        <textarea name="description" placeholder="Description" class="px-4 py-3 rounded border-2 border-gray-200 md:col-span-2"></textarea>
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-lg">Add Item</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="itemsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </div>
+
+    <script id="owner-items-data" type="application/json">{{ items | tojson }}</script>
+    <script>
+        const ownerItems = JSON.parse(document.getElementById('owner-items-data').textContent || '[]');
+
+        function renderItems() {
+            const el = document.getElementById('itemsList');
+            if (!ownerItems.length) { el.innerHTML = '<div class="text-gray-500 p-6">No items yet</div>'; return; }
+            el.innerHTML = ownerItems.map(it => `
+                <div class="bg-white rounded-2xl p-4 shadow">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="font-bold">${it.name}</div>
+                            <div class="text-sm text-gray-500">${it.category} • $${Number(it.price).toFixed(2)}</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="toggle('${it._id}')" class="px-3 py-1 bg-gray-200 rounded">${it.available ? 'Hide' : 'Show'}</button>
+                            <button onclick="delItem('${it._id}')" class="px-3 py-1 bg-red-100 text-red-600 rounded">Delete</button>
+                        </div>
+                    </div>
+                    <p class="text-gray-600 mt-2">${it.description || ''}</p>
+                </div>
+            `).join('');
+        }
+
+    async function delItem(id) {
+            if (!confirm('Delete this item?')) return;
+            const resp = await fetch(`/owner/menu/delete/${id}`, { method: 'DELETE' });
+            const data = await resp.json();
+            if (data.success) location.reload();
+        }
+
+    async function toggle(id) {
+            const resp = await fetch(`/owner/menu/toggle/${id}`, { method: 'PUT' });
+            const data = await resp.json();
+            if (data.success) location.reload();
+        }
+
+        document.getElementById('addItemForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const fd = new FormData(form);
+            const resp = await fetch('/owner/menu/add', { method: 'POST', body: fd });
+            const data = await resp.json();
+            if (data.success) location.reload(); else alert(data.message || 'Error');
+        });
+
+    renderItems();
+    </script>
+</body>
+</html>
