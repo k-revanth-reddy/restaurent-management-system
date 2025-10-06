@@ -1,4 +1,6 @@
 flask
 flask-pymongo
 werkzeug
-bson
+dnspython
+pymongo
+gunicorn
